@@ -18,7 +18,7 @@
 ### 核心特色
 - **完全去敏、安全公開**：不含任何個人節點、WireGuard 私鑰、機場訂閱連結或 MITM CA 憑證（`[Proxy]`、`[Remote Proxy]`、`ca-p12`、`ca-passphrase` 均留空）。
 - **香港／海外零大陸 DNS 與零洩漏**：
-  - 主設定 `[General]` 僅使用純海外加密 DNS：**AdGuard DoQ／DoH + Cloudflare DoH／DoH3**，並將 `[Host]` 留空，確保在香港連 `.cn`、淘寶、微信都不接觸阿里／騰訊 DNS。
+  - 主設定 `[General]` 僅使用純海外無過濾加密 DNS：**AdGuard Unfiltered（無過濾版）DoQ／DoH + Cloudflare DoH／DoH3**（`unfiltered.adguard-dns.com`／`94.140.14.140`，且移除 `system` 以防路由器過濾 DNS 干擾），並將 `[Host]` 留空，確保在香港連 `.cn`、淘寶、微信都不接觸阿里／騰訊 DNS。改用無過濾版可避免 DNS 層誤殺 TikTok 的 `tnc0-normal-alisg.tiktokv.com`／`log.byteoversea.com`（特別在 Tailscale／WireGuard 等 Layer-3 節點上會導致連線失敗），去廣告統一交由規則層 `AdBlock` 控制。
   - `GEOIP,cn,Domestic,no-resolve` 加上 `no-resolve`，且 9 組遠端規則集皆已確認不含會強制觸發本地 DNS 解析的 IP／GEOIP 條目，避免代理域名在命中 `FINAL` 前洩漏本地 DNS。
 - **內地直連、海外代理、AI 與 TikTok 避開香港鎖區**：
   - 國內域名與純中國 IP 走 `Domestic`（預設 `DIRECT`），`Apple` 與區網預設 `DIRECT`，廣告規則走 `AdBlock`（預設 `REJECT`）。
@@ -102,7 +102,7 @@
 ### 設計理念與適用情境
 專為**常駐香港／海外、偶爾往返中國大陸**的使用者設計，兼顧隱私與兩地連通性：
 
-- **在香港／海外（插件保持關閉）**：主設定僅保留海外加密 DNS（例如 AdGuard DoQ／DoH + Cloudflare DoH／DoH3），所有查詢（包含 `.cn`、淘寶、微信等）均不接觸大陸 DNS。
+- **在香港／海外（插件保持關閉）**：主設定僅保留海外無過濾加密 DNS（例如 AdGuard Unfiltered（無過濾版）DoQ／DoH + Cloudflare DoH／DoH3），所有查詢（包含 `.cn`、淘寶、微信等）均不接觸大陸 DNS。
 - **在中國大陸（一鍵開啟插件）**：由於境內網路環境常阻斷或限速海外 DoQ／DoH，開啟本插件後會自動追加阿里與騰訊加密 DNS，並針對常見國內域名精準指定上游，確保直連服務流暢不卡頓。
 
 > **運作機制**：Loon 插件內的 `[General]` DNS 設定採用**追加合併**模式，不會覆蓋主設定；關閉插件後追加的 DNS 與 `[Host]` 規則即自動撤銷。
