@@ -8,7 +8,7 @@
 
 | 檔案 | 類型 | 說明 | 一鍵安裝（iOS） | 訂閱連結（Raw） |
 | :--- | :--- | :--- | :--- | :--- |
-| [Loon_HK_ZeroLeak.conf](./Loon_HK_ZeroLeak.conf) | 設定模板 | 去敏完整分流設定（香港／海外零大陸 DNS 洩漏 + 內地直連 + AI 獨立分組） | [一鍵導入 Loon](https://www.nsloon.com/openloon/import?sub=https%3A%2F%2Fraw.githubusercontent.com%2Flibertydragonn%2Floon-plugins%2Fmain%2FLoon_HK_ZeroLeak.conf) | [Raw 直鏈](https://raw.githubusercontent.com/libertydragonn/loon-plugins/main/Loon_HK_ZeroLeak.conf) |
+| [Loon_HK_ZeroLeak.conf](./Loon_HK_ZeroLeak.conf) | 設定模板 | 去敏完整分流設定（香港／海外零大陸 DNS 洩漏 + 內地直連 + AI／TikTok 獨立分組） | [一鍵導入 Loon](https://www.nsloon.com/openloon/import?sub=https%3A%2F%2Fraw.githubusercontent.com%2Flibertydragonn%2Floon-plugins%2Fmain%2FLoon_HK_ZeroLeak.conf) | [Raw 直鏈](https://raw.githubusercontent.com/libertydragonn/loon-plugins/main/Loon_HK_ZeroLeak.conf) |
 | [Mainland_DNS.lpx](./Mainland_DNS.lpx) | 插件 | 赴陸專用阿里／騰訊加密 DNS 與國內域名分流（平時在港關閉） | [一鍵導入 Loon](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Flibertydragonn%2Floon-plugins%2Fmain%2FMainland_DNS.lpx) | [Raw 直鏈](https://raw.githubusercontent.com/libertydragonn/loon-plugins/main/Mainland_DNS.lpx) |
 
 ---
@@ -20,9 +20,10 @@
 - **香港／海外零大陸 DNS 與零洩漏**：
   - 主設定 `[General]` 僅使用純海外加密 DNS：**AdGuard DoQ／DoH + Cloudflare DoH／DoH3**，並將 `[Host]` 留空，確保在香港連 `.cn`、淘寶、微信都不接觸阿里／騰訊 DNS。
   - `GEOIP,cn,Domestic,no-resolve` 加上 `no-resolve`，且 9 組遠端規則集皆已確認不含會強制觸發本地 DNS 解析的 IP／GEOIP 條目，避免代理域名在命中 `FINAL` 前洩漏本地 DNS。
-- **內地直連、海外代理、AI 避開香港鎖區**：
+- **內地直連、海外代理、AI 與 TikTok 避開香港鎖區**：
   - 國內域名與純中國 IP 走 `Domestic`（預設 `DIRECT`），`Apple` 與區網預設 `DIRECT`，廣告規則走 `AdBlock`（預設 `REJECT`）。
   - 獨立 `AI` 策略組預設排除 `HK`，並於本機 `[Rule]` 補充 16 條常用 AI 域名規則（ChatGPT、Claude、Perplexity、Grok、Gemini、Cursor、Copilot 等）。
+  - 獨立 `TikTok` 策略組同樣排除 `HK`，並於本機 `[Rule]` 補充 **29 條純海外 TikTok 規則**（Loon 本機 `[Rule]` 優先權高於 `[Remote Rule]`，可防止 `Ads_AWAvenue` 誤攔及海外 CDN 掉入 `ChinaDomain.list` 直連）；刻意不含 `bytedance.com`／`snssdk.com`／`pstatp.com`，確保抖音維持 `Domestic` 直連互不干擾。
 - **內建赴陸切換與 Tailscale 支援**：
   - 已預先關聯 `Mainland_DNS.lpx` 插件（預設 `enabled=false`）。
   - `bypass-tun` 刻意保留 `100.64.0.0/10`，方便搭配 Loon 原生 Tailscale 節點使用；並保留 `controlplane.tailscale.com` 直連防迴圈規則。
@@ -34,13 +35,14 @@
 - `HK_Filter`、`TW_Filter`、`SG_Filter`、`KR_Filter`、`US_Filter`
 - `JP_Filter`：已涵蓋英文城市名 `Tokyo|Osaka`（`(?i)(日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan|Tokyo|Osaka)`）
 
-#### 2. 策略組（`[Proxy Group]` 共 16 組）
+#### 2. 策略組（`[Proxy Group]` 共 17 組）
 
 | 類別 | 策略組 | 類型 | 預設行為／說明 |
 | :--- | :--- | :--- | :--- |
 | **主出口／自動** | `Available` | `select` | 手動主出口（含 `Auto`、地區分組、`DIRECT`、`ALL_Filter`） |
 | **主出口／自動** | `Auto` | `url-test` | 自動對 `ALL_Filter` 測速擇優（間隔 600s、容差 100ms） |
 | **功能分組** | `AI` | `select` | 獨立 AI 出口（排除 `HK`，含 `Available`、`US`、`JP`、`SG`、`TW`、`KR`、`ALL_Filter`） |
+| **功能分組** | `TikTok` | `select` | 獨立 TikTok 出口（排除 `HK`，含 `Available`、`TW`、`JP`、`SG`、`US`、`KR`、`ALL_Filter`，搭配本機 29 條純海外規則且不影響抖音直連） |
 | **功能分組** | `Streaming` | `select` | 海外串流媒體（`ProxyMedia`） |
 | **功能分組** | `YouTube` | `select` | YouTube 專屬分流 |
 | **功能分組** | `Telegram` | `select` | Telegram 專屬分流（優先 `SG`） |
@@ -85,12 +87,13 @@
 
 ### 匯入後必做檢查清單
 1. **新增自己的節點或訂閱**：前往 `[Proxy]` 或 `[Remote Proxy]` 加入你的 WireGuard、VPS 或訂閱連結（切勿將含 Token／私鑰的內容提交到公開倉庫）。
-2. **（可選）啟用 Tailscale 內網分流**：若已在 `[Proxy]` 新增名為 `Tailscale` 的節點，請取消 `[Rule]` 區塊內以下兩行的註解：
+2. **避免 AI 與 TikTok 命中香港節點鎖區**：若 `Available` 選用香港節點，請記得將 **`AI`** 與 **`TikTok`** 策略組手動切換至非港地區（`AI`：`US`／`JP`／`SG`／`TW`／`KR`；`TikTok`：`TW`／`JP`／`SG`／`US`／`KR`）。
+3. **（可選）啟用 Tailscale 內網分流**：若已在 `[Proxy]` 新增名為 `Tailscale` 的節點，請取消 `[Rule]` 區塊內以下兩行的註解：
    ```ini
    IP-CIDR,100.64.0.0/10,Tailscale,no-resolve
    DOMAIN-SUFFIX,ts.net,Tailscale
    ```
-3. **（可選）生成個人 MITM 憑證**：若需搭配需解密 HTTPS 的插件（如去廣告或字幕增強），請於 **Loon → 配置 → MITM → 憑證管理** 自行生成、安裝並前往 iOS「設定 → 一般 → 關於本機 → 憑證信任設定」開啟完全信任。
+4. **（可選）生成個人 MITM 憑證**：若需搭配需解密 HTTPS 的插件（如去廣告或字幕增強），請於 **Loon → 配置 → MITM → 憑證管理** 自行生成、安裝並前往 iOS「設定 → 一般 → 關於本機 → 憑證信任設定」開啟完全信任。
 
 ---
 
